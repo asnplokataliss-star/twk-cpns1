@@ -1,0 +1,903 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tryout Simulasi CAT PPPK By KATALISS</title>
+    <style>
+        :root {
+            --primary: #1e3a8a;
+            --primary-light: #3b82f6;
+            --secondary: #f59e0b;
+            --dark: #0f172a;
+            --light: #f8fafc;
+            --gray: #64748b;
+            --border: #cbd5e1;
+            --success: #10b981;
+            --danger: #ef4444;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+            user-select: none;
+        }
+
+        body {
+            background-color: var(--light);
+            color: var(--dark);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        header {
+            background: linear-gradient(135deg, var(--primary), #0f172a);
+            color: white;
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+        }
+
+        .brand {
+            font-weight: 700;
+            font-size: 1.2rem;
+            letter-spacing: 0.5px;
+        }
+
+        .timer-box {
+            background-color: var(--danger);
+            padding: 8px 15px;
+            border-radius: 6px;
+            font-weight: bold;
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .container {
+            flex: 1;
+            max-width: 1200px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+            padding: 30px;
+            margin-bottom: 20px;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* Halaman Login */
+        .login-container {
+            max-width: 450px;
+            margin: 80px auto;
+            text-align: center;
+        }
+        .login-container h2 {
+            margin-bottom: 10px;
+            color: var(--primary);
+        }
+        .login-container p {
+            color: var(--gray);
+            margin-bottom: 25px;
+        }
+        .form-group {
+            text-align: left;
+            margin-bottom: 20px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+        input[type="text"] {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: all 0.3s;
+        }
+        input[type="text"]:focus {
+            outline: none;
+            border-color: var(--primary-light);
+        }
+
+        /* Button Utilities */
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 1rem;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        .btn-primary { background-color: var(--primary); color: white; }
+        .btn-primary:hover { background-color: #172554; }
+        .btn-secondary { background-color: #e2e8f0; color: var(--dark); }
+        .btn-secondary:hover { background-color: var(--border); }
+        .btn-success { background-color: var(--success); color: white; }
+        .btn-success:hover { background-color: #059669; }
+        .btn-block { width: 100%; }
+
+        /* Tata Letak Ujian */
+        .exam-layout {
+            display: grid;
+            grid-template-columns: 1fr 320px;
+            gap: 20px;
+        }
+        @media (max-width: 768px) {
+            .exam-layout { grid-template-columns: 1fr; }
+        }
+
+        .question-header {
+            border-bottom: 2px solid var(--light);
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+            font-weight: bold;
+            color: var(--primary);
+        }
+        .question-text {
+            font-size: 1.1rem;
+            line-height: 1.6;
+            margin-bottom: 25px;
+        }
+        .options-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 30px;
+        }
+        .option-item {
+            display: flex;
+            align-items: flex-start;
+            padding: 14px 20px;
+            border: 1.5px solid var(--border);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+        .option-item:hover {
+            background-color: #f0f7ff;
+            border-color: var(--primary-light);
+        }
+        .option-item.selected {
+            background-color: #e0f2fe;
+            border-color: var(--primary-light);
+            font-weight: 600;
+        }
+        .option-radio {
+            margin-top: 4px;
+            margin-right: 12px;
+            transform: scale(1.2);
+        }
+        .nav-buttons {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+        }
+
+        /* Navigasi Nomor Soal */
+        .sidebar-title {
+            font-weight: 700;
+            margin-bottom: 15px;
+            font-size: 1rem;
+            text-transform: uppercase;
+            color: var(--gray);
+        }
+        .grid-nav {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+        .nav-num {
+            aspect-ratio: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1.5px solid var(--border);
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.1s;
+        }
+        .nav-num:hover { background-color: #f1f5f9; }
+        .nav-num.answered { background-color: var(--primary); color: white; border-color: var(--primary); }
+        .nav-num.current { border: 2.5px solid var(--secondary); box-shadow: 0 0 5px rgba(245, 158, 11, 0.5); }
+
+        /* Halaman Hasil */
+        .result-score {
+            font-size: 4rem;
+            font-weight: 800;
+            color: var(--primary);
+            margin: 20px 0;
+        }
+
+        /* Halaman Pembahasan & Warning */
+        .warning-banner {
+            background-color: #fee2e2;
+            border-left: 5px solid var(--danger);
+            color: #991b1b;
+            padding: 15px;
+            border-radius: 6px;
+            font-weight: bold;
+            margin-bottom: 20px;
+            line-height: 1.5;
+        }
+        .info-banner {
+            background-color: #ecfdf5;
+            border-left: 5px solid var(--success);
+            color: #065f46;
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+        }
+        .info-banner a {
+            color: var(--primary-light);
+            font-weight: bold;
+            text-decoration: underline;
+        }
+        .review-item {
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            background: #fff;
+        }
+        .badge {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.85rem;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        .badge-info { background: #e0f2fe; color: #0369a1; }
+        .badge-success { background: #d1fae5; color: #065f46; }
+        .badge-danger { background: #fee2e2; color: #991b1b; }
+        
+        .opt-review {
+            padding: 8px 12px;
+            margin: 5px 0;
+            border-radius: 6px;
+            background: var(--light);
+            font-size: 0.95rem;
+        }
+        .opt-review.user-choice { border-left: 4px solid var(--primary-light); background: #f0f7ff; }
+        .opt-review.best-choice { border-left: 4px solid var(--success); background: #e6fcf5; font-weight: 600; }
+        .explanation-box {
+            margin-top: 15px;
+            padding: 12px;
+            background: #f1f5f9;
+            border-radius: 6px;
+            font-style: italic;
+            font-size: 0.95rem;
+        }
+    </style>
+</head>
+<body oncontextmenu="return false;">
+
+    <header>
+        <div class="brand" id="header-brand">Tryout Simulasi CAT PPPK By KATALISS</div>
+        <div class="timer-box hidden" id="timer-wrapper">
+            Sisa Waktu: <span id="countdown">20:00</span>
+        </div>
+    </header>
+
+    <div class="container">
+        
+        <div id="page-login" class="card login-container">
+            <h2>Selamat Datang</h2>
+            <p>Silakan masukkan nama Anda untuk memulai Ujian Kompetensi Sosial Kultural PPPK.</p>
+            <div class="form-group">
+                <label for="username">Nama Lengkap Peserta</label>
+                <input type="text" id="username" placeholder="Masukkan nama Anda..." autocomplete="off">
+            </div>
+            <button class="btn btn-primary btn-block" onclick="startExam()">Mulai Ujian</button>
+        </div>
+
+        <div id="page-exam" class="exam-layout hidden">
+            <main class="card" style="margin-bottom: 0;">
+                <div class="question-header">
+                    <span id="txt-subject">SOAL PPPK KOMPETENSI SOSIAL KULTURAL</span> &bull; Soal Nomor <span id="current-num">1</span>
+                </div>
+                <div class="question-text" id="question-body">
+                    Memuat teks soal...
+                </div>
+                <div class="options-list" id="options-wrapper">
+                    </div>
+                <div class="nav-buttons">
+                    <button class="btn btn-secondary" id="btn-prev" onclick="prevQuestion()">Sebelumnya</button>
+                    <button class="btn btn-primary" id="btn-next" onclick="nextQuestion()">Simpan dan Lanjutkan</button>
+                </div>
+            </main>
+
+            <aside>
+                <div class="card" style="padding: 20px;">
+                    <div class="sidebar-title">Navigasi Soal</div>
+                    <div class="grid-nav" id="grid-navigation">
+                        </div>
+                    <button class="btn btn-success btn-block" onclick="confirmFinish()">Selesai Ujian</button>
+                </div>
+            </aside>
+        </div>
+
+        <div id="page-result" class="card hidden" style="text-align: center; max-width: 600px; margin: 40px auto;">
+            <h2>Hasil Ujian Akhir</h2>
+            <p style="color: var(--gray); margin-top: 5px;">Nama Peserta: <span id="res-name" style="font-weight: 600; color:var(--dark);"></span></p>
+            <div class="result-score" id="total-score">0</div>
+            <p style="font-size: 1.1rem; margin-bottom: 30px; color: var(--gray)">Nilai maksimal: 80</p>
+            <div style="display: flex; gap: 15px; justify-content: center;">
+                <button class="btn btn-primary" onclick="restartExam()">Kerjakan Lagi</button>
+                <button class="btn btn-success" onclick="viewReview()">Pembahasan</button>
+            </div>
+        </div>
+
+        <div id="page-review" class="hidden">
+            <div class="warning-banner">
+                DILARANG MEMBAGIKAN PAKET TRYOUT INI KE SIAPAPUN! BAIK BERUPA E-BOOK, COPY PASTE, TANGKAPAN LAYAR, MAUPUN TAUTAN… PELANGGAR AKAN DIKENAI DENDA Rp 100 JUTA - 1 MILIAR, PENJARA 10 TAHUN BERDASARKAN UU HAK CIPTA NOMOR 28 TAHUN 2014!
+            </div>
+            
+            <div class="info-banner">
+                <ul>
+                    <li>JIKA KAMU TELAH MENGERJAKAN PAKET TRYOUT INI, KAMU BERHAK MENDAPATKAN UPDATE INFO JIKA ADA GAMBARAN BOCORAN SOAL DI CHANNEL TELEGRAM KHUSUS MEMBER PRIVAT BERIKUT INI: <a href="https://t.me/+r6opF8XrGtZmNTY9" target="_blank" rel="noopener noreferrer">https://t.me/+r6opF8XrGtZmNTY9</a></li>
+                    <li style="margin-top: 8px;">JIKA ADA KENDALA, SILAHKAN HUBUNGI ADMIN LEWAT LINK INI: <a href="https://t.me/detectivepen" target="_blank" rel="noopener noreferrer">t.me/detectivepen</a></li>
+                    <li style="margin-top: 8px;">Untuk info Soal PPPK Tipe Terbaru yang Lebih Banyak Silahkan Gabung ke grup telegram: <a href="https://t.me/soalpppk_terbaru" target="_blank" rel="noopener noreferrer">https://t.me/soalpppk_terbaru</a></li>
+                </ul>
+            </div>
+
+            <div class="card" style="display: flex; justify-content: space-between; align-items: center; padding: 15px 30px;">
+                <h3 style="color: var(--primary);">Review Lembar Jawaban & Pembahasan</h3>
+                <button class="btn btn-primary" onclick="restartExam()">Kembali Ulang Ujian</button>
+            </div>
+
+            <div id="review-list-container">
+                </div>
+        </div>
+
+    </div>
+
+    <script>
+        // DATA KESELURUHAN SOAL (1-20) SESUAI DOKUMEN PROMPT
+        const bankSoal = [
+            {
+                id: 1,
+                soal: "Anda bertugas pada sebuah instansi pelayanan publik. Dalam sebuah forum konsultasi masyarakat, terjadi perbedaan pendapat yang cukup tajam antara kelompok warga pendatang dan warga lokal mengenai prioritas program pembangunan lingkungan. Kedua kelompok sama-sama merasa kepentingannya lebih penting untuk didahulukan. Sebagai ASN yang berperan sebagai perekat bangsa, tindakan yang paling tepat adalah...?",
+                opsi: {
+                    A: "Menggali kebutuhan kedua kelompok secara objektif lalu memfasilitasi dialog agar tercapai pemahaman bersama berdasarkan kepentingan masyarakat luas.",
+                    B: "Mengutamakan kelompok yang jumlah anggotanya lebih banyak karena dianggap mewakili aspirasi mayoritas warga dalam wilayah tersebut.",
+                    C: "Menyarankan kedua kelompok menyampaikan usulan tertulis terlebih dahulu agar perdebatan dapat dihentikan sementara waktu dengan tertib.",
+                    D: "Memberikan kesempatan bergantian kepada masing-masing kelompok untuk mempertahankan pendapatnya hingga diperoleh kesepakatan secara alami."
+                },
+                skor: { A: 4, B: 1, C: 2, D: 3 },
+                best: "A",
+                pembahasan: "Jawaban terbaik adalah A. ASN sebagai perekat bangsa harus memahami dan menerima kemajemukan serta membangun ruang dialog yang adil. Opsi D cukup baik tetapi masih pasif. Opsi C hanya meredakan situasi sementara. Opsi B berpotensi mengabaikan kelompok minoritas."
+            },
+            {
+                id: 2,
+                soal: "Anda ditugaskan mendampingi kegiatan sosialisasi pemerintah di daerah yang memiliki beragam latar belakang budaya. Saat kegiatan berlangsung, beberapa peserta terlihat enggan berinteraksi dengan kelompok lain karena adanya stereotip yang berkembang di masyarakat. Situasi tersebut berpotensi menghambat tujuan kegiatan. Apa yang sebaiknya Anda lakukan...?",
+                opsi: {
+                    A: "Menghormati pilihan masing-masing peserta karena setiap individu memiliki kenyamanan sosial yang berbeda dalam berinteraksi dengan orang lain.",
+                    B: "Meminta peserta fokus pada materi sosialisasi sehingga persoalan hubungan antarkelompok tidak perlu dibahas dalam kegiatan tersebut.",
+                    C: "Menegaskan bahwa seluruh peserta wajib berbaur tanpa memberikan ruang untuk menyampaikan pandangan atau kekhawatiran mereka terlebih dahulu.",
+                    D: "Menciptakan aktivitas kolaboratif yang mendorong interaksi positif sekaligus membuka ruang saling memahami pengalaman serta perbedaan peserta."
+                },
+                skor: { A: 2, B: 1, C: 3, D: 4 },
+                best: "D",
+                pembahasan: "Jawaban terbaik adalah D. ASN perlu membangun pemahaman antarkelompok melalui interaksi positif. Opsi A terlalu pasif, B mengabaikan masalah, dan C berpotensi menimbulkan resistensi."
+            },
+            {
+                id: 3,
+                soal: "Anda menjadi anggota tim yang menyusun program pemberdayaan masyarakat. Dalam rapat ditemukan bahwa sebagian data kebutuhan masyarakat berasal dari kelompok mayoritas, sedangkan aspirasi kelompok minoritas belum banyak terakomodasi. Beberapa anggota tim beranggapan hal tersebut tidak menjadi masalah karena jumlah kelompok minoritas relatif kecil. Bagaimana sikap Anda...?",
+                opsi: {
+                    A: "Menyetujui rancangan program yang ada karena kelompok mayoritas tetap merupakan penerima manfaat terbesar dari kebijakan tersebut.",
+                    B: "Mengusulkan penundaan seluruh penyusunan program sampai seluruh kelompok masyarakat memberikan masukan secara lengkap dan rinci.",
+                    C: "Mengingatkan pentingnya mengidentifikasi kebutuhan seluruh kelompok masyarakat agar program tetap inklusif dan tidak menimbulkan kesenjangan sosial.",
+                    D: "Meminta kelompok minoritas menyesuaikan diri terhadap hasil perencanaan yang telah disusun berdasarkan kebutuhan mayoritas masyarakat."
+                },
+                skor: { A: 2, B: 3, C: 4, D: 1 },
+                best: "C",
+                pembahasan: "Jawaban terbaik adalah C. ASN harus peka terhadap perbedaan dan memastikan semua kelompok memperoleh kesempatan yang adil. Opsi B terlalu ekstrem karena menghentikan proses. Opsi A dan D kurang mencerminkan prinsip inklusivitas."
+            },
+            {
+                id: 4,
+                soal: "Anda menghadiri pertemuan lintas komunitas yang membahas pemanfaatan fasilitas umum. Dalam diskusi tersebut, salah satu peserta menyampaikan pendapat yang bernada merendahkan budaya kelompok lain sehingga suasana menjadi kurang kondusif. Sebagian peserta mulai menunjukkan reaksi emosional. Apa langkah yang paling tepat Anda ambil...?",
+                opsi: {
+                    A: "Membiarkan diskusi berjalan agar seluruh peserta dapat mengekspresikan pandangannya secara terbuka tanpa adanya pembatasan tertentu.",
+                    B: "Mengalihkan pembahasan ke agenda lain terlebih dahulu agar ketegangan mereda meskipun akar masalah belum terselesaikan sepenuhnya.",
+                    C: "Menegur peserta yang bersangkutan secara keras agar tidak mengulangi pernyataan yang berpotensi menyinggung kelompok lain.",
+                    D: "Menegaskan pentingnya saling menghormati lalu mengarahkan diskusi kembali pada substansi dengan mempertimbangkan semua perspektif."
+                },
+                skor: { A: 1, B: 2, C: 3, D: 4 },
+                best: "D",
+                pembahasan: "Jawaban terbaik adalah D. ASN harus menjaga persatuan melalui pendekatan yang tegas namun tetap menghormati semua pihak. Opsi C berpotensi memperkeruh situasi. Opsi B hanya solusi sementara. Opsi A berisiko memperbesar konflik."
+            },
+            {
+                id: 5,
+                soal: "Anda ditempatkan di wilayah yang masyarakatnya terdiri atas berbagai suku dengan kebiasaan yang berbeda-beda. Ketika melaksanakan program pemerintah, Anda menemukan adanya keluhan bahwa pendekatan komunikasi yang digunakan hanya mempertimbangkan budaya kelompok tertentu. Kondisi tersebut mulai menimbulkan rasa tidak nyaman di kalangan masyarakat. Apa yang sebaiknya Anda lakukan...?",
+                opsi: {
+                    A: "Menyesuaikan strategi komunikasi agar mempertimbangkan karakteristik berbagai kelompok masyarakat yang terlibat dalam program tersebut.",
+                    B: "Tetap menggunakan pola komunikasi yang sudah berjalan karena perubahan metode membutuhkan waktu dan sumber daya tambahan.",
+                    C: "Menyerahkan penyesuaian komunikasi kepada tokoh masyarakat setempat tanpa melakukan koordinasi lanjutan secara langsung.",
+                    D: "Menunggu evaluasi program selesai terlebih dahulu sebelum mempertimbangkan adanya perubahan pendekatan komunikasi yang digunakan."
+                },
+                skor: { A: 4, B: 1, C: 3, D: 2 },
+                best: "A",
+                pembahasan: "Jawaban terbaik adalah A. ASN harus peka terhadap keberagaman masyarakat dan memastikan seluruh kelompok merasa dihargai. Opsi C cukup baik tetapi terlalu melepaskan tanggung jawab ASN."
+            },
+            {
+                id: 6,
+                soal: "Anda menjadi fasilitator dalam penyusunan rekomendasi kebijakan daerah. Kelompok masyarakat adat mengusulkan kebutuhan khusus yang berbeda dengan kelompok masyarakat lainnya. Sebagian peserta rapat menilai usulan tersebut sebagai perlakuan istimewa yang tidak perlu dipertimbangkan lebih lanjut. Apa tindakan yang paling tepat...?",
+                opsi: {
+                    A: "Menyarankan agar seluruh kelompok menggunakan standar kebutuhan yang sama demi menjaga keseragaman dalam penyusunan kebijakan daerah.",
+                    B: "Menunda pembahasan usulan tersebut sampai tersedia penelitian yang sangat lengkap mengenai seluruh dampak kebijakan terkait.",
+                    C: "Menjelaskan bahwa perbedaan kebutuhan dapat dipertimbangkan secara proporsional sepanjang tetap selaras dengan kepentingan bersama.",
+                    D: "Mengutamakan usulan kelompok masyarakat adat sepenuhnya sebagai bentuk penghormatan terhadap keberadaan mereka di wilayah tersebut."
+                },
+                skor: { A: 1, B: 2, C: 4, D: 3 },
+                best: "C",
+                pembahasan: "Jawaban terbaik adalah C. Perekat bangsa tidak berarti menyeragamkan semua kelompok, melainkan memahami kebutuhan yang berbeda secara adil and proporsional."
+            },
+            {
+                id: 7,
+                soal: "Anda menerima laporan bahwa dalam pelaksanaan program bantuan sosial terdapat kecenderungan petugas lapangan lebih responsif terhadap kelompok masyarakat yang memiliki latar belakang serupa dengan mereka. Meskipun belum menimbulkan pelanggaran formal, kondisi tersebut mulai menimbulkan persepsi ketidakadilan. Apa langkah terbaik yang Anda lakukan...?",
+                opsi: {
+                    A: "Memahami kondisi tersebut sebagai konsekuensi alami dari kedekatan sosial yang sulit dihindari dalam kehidupan bermasyarakat.",
+                    B: "Memberikan arahan umum mengenai pentingnya profesionalisme tanpa melakukan evaluasi terhadap pola pelayanan yang berlangsung.",
+                    C: "Menunggu munculnya pengaduan resmi dari masyarakat sebelum mengambil langkah perbaikan yang lebih terstruktur dan menyeluruh.",
+                    D: "Melakukan evaluasi objektif serta memperkuat pelayanan yang setara bagi seluruh kelompok tanpa membedakan latar belakang mereka."
+                },
+                skor: { A: 1, B: 2, C: 3, D: 4 },
+                best: "D",
+                pembahasan: "Jawaban terbaik adalah D. ASN harus peka terhadap potensi diskriminasi bahkan sebelum berkembang menjadi konflik yang lebih besar."
+            },
+            {
+                id: 8,
+                soal: "Dalam sebuah kegiatan pemerintah, Anda mendengar beberapa rekan kerja menggunakan stereotip tertentu ketika membahas kelompok masyarakat yang akan dilayani. Mereka menganggap stereotip tersebut hanya candaan dan tidak akan memengaruhi kualitas pelayanan. Namun Anda melihat potensi dampak negatif dalam jangka panjang. Apa yang paling tepat dilakukan...?",
+                opsi: {
+                    A: "Mengingatkan pentingnya menghindari stereotip serta mendorong pemahaman yang lebih objektif terhadap keberagaman masyarakat yang dilayani.",
+                    B: "Mengabaikan pembicaraan tersebut karena belum ada bukti bahwa candaan tersebut memengaruhi keputusan pelayanan kepada masyarakat.",
+                    C: "Melaporkan seluruh rekan kerja yang terlibat tanpa terlebih dahulu melakukan komunikasi dan klarifikasi secara profesional.",
+                    D: "Menyarankan agar pembahasan mengenai kelompok masyarakat tertentu dihentikan selama kegiatan berlangsung untuk sementara waktu."
+                },
+                skor: { A: 4, B: 1, C: 2, D: 3 },
+                best: "A",
+                pembahasan: "Jawaban terbaik adalah A. ASN harus menjadi teladan dalam menghargai keberagaman dan mencegah munculnya prasangka yang dapat memengaruhi pelayanan publik."
+            },
+            {
+                id: 9,
+                soal: "Anda terlibat dalam penyelesaian konflik sosial ringan antara dua kelompok masyarakat yang memiliki latar belakang budaya berbeda. Kedua pihak sama-sama merasa identitas kelompoknya kurang dihargai dalam berbagai kegiatan kemasyarakatan. Jika tujuan utama Anda adalah memperkuat persatuan, tindakan yang paling tepat adalah...?",
+                opsi: {
+                    A: "Merarahkan kedua kelompok untuk mengurangi pembahasan mengenai identitas masing-masing agar konflik tidak semakin berkembang luas.",
+                    B: "Memfasilitasi dialog yang setara guna memahami kepentingan setiap kelompok dan membangun kesepakatan bersama secara inklusif.",
+                    C: "Menyusun rekomendasi penyelesaian berdasarkan kelompok yang paling aktif berpartisipasi dalam kegiatan kemasyarakatan sebelumnya.",
+                    D: "Menyarankan agar masing-masing kelompok menjalankan kegiatan secara terpisah untuk menghindari potensi gesekan lanjutan."
+                },
+                skor: { A: 2, B: 4, C: 3, D: 1 },
+                best: "B",
+                pembahasan: "Jawaban terbaik adalah B. Dialog inklusif merupakan pendekatan paling sesuai dengan peran ASN sebagai perekat bangsa."
+            },
+            {
+                id: 10,
+                soal: "Anda ditugaskan menyusun strategi peningkatan partisipasi masyarakat dalam program pemerintah. Hasil pemetaan menunjukkan bahwa beberapa kelompok masyarakat kurang terlibat karena merasa aspirasi mereka selama ini tidak dipahami oleh penyelenggara program. Situasi tersebut berpotensi menurunkan kepercayaan terhadap pemerintah. Apa strategi yang paling tepat...?",
+                opsi: {
+                    A: "Memperbanyak kegiatan sosialisasi umum agar seluruh kelompok masyarakat memperoleh informasi yang sama mengenai program pemerintah.",
+                    B: "Memfokuskan perhatian pada kelompok yang paling aktif terlebih dahulu sehingga target program dapat tercapai secara lebih cepat.",
+                    C: "Membangun mekanisme partisipasi yang inklusif dengan mendengarkan kebutuhan beragam kelompok sebelum menetapkan kebijakan.",
+                    D: "Menugaskan perwakilan masyarakat menyampaikan seluruh aspirasi sehingga instansi tidak perlu melakukan dialog secara langsung."
+                },
+                skor: { A: 3, B: 1, C: 4, D: 2 },
+                best: "C",
+                pembahasan: "Jawaban terbaik adalah C. ASN yang mampu memahami, menerima, dan peka terhadap kemajemukan akan membuka ruang partisipasi yang setara bagi seluruh kelompok masyarakat. Pendekatan ini paling sesuai dengan indikator perilaku 'mampu memahami, menerima, peka terhadap perbedaan individu/kelompok masyarakat' dalam aspek Perekat Bangsa."
+            },
+            {
+                id: 11,
+                soal: "Wisnu merupakan ASN yang baru ditugaskan di sebuah kecamatan yang masyarakatnya berasal dari berbagai suku dan budaya. Saat menghadiri musyawarah desa, Wisnu menyadari bahwa beberapa kebiasaan masyarakat berbeda dengan pengalaman yang selama ini ia kenal. Sebagian rekan menyarankan agar ia tetap menggunakan pendekatan yang biasa dilakukan karena dianggap lebih praktis. Dalam situasi tersebut, tindakan Wisnu yang paling tepat adalah...?",
+                opsi: {
+                    A: "Mempelajari kebiasaan masyarakat terlebih dahulu sebelum menentukan pendekatan pelayanan yang akan diterapkan selanjutnya.",
+                    B: "Menggunakan metode pelayanan sebelumnya sambil menunggu arahan resmi dari pimpinan mengenai kondisi masyarakat.",
+                    C: "Mengikuti sebagian tradisi masyarakat namun tetap mempertahankan sebagian besar pola kerja sebelumnya secara penuh.",
+                    D: "Meminta tokoh masyarakat menjelaskan kebiasaan setempat lalu mencatat informasi penting sebagai bahan evaluasi."
+                },
+                skor: { A: 4, B: 1, C: 2, D: 3 },
+                best: "A",
+                pembahasan: "Jawaban terbaik adalah A. Fokus indikator adalah keterbukaan dan kemauan belajar mengenai kemajemukan. Wisnu tidak hanya menerima perbedaan, tetapi juga secara aktif mempelajarinya sebelum menentukan pendekatan pelayanan."
+            },
+            {
+                id: 12,
+                soal: "Daniel menjadi anggota panitia kegiatan pemberdayaan masyarakat yang diikuti berbagai kelompok budaya. Dalam proses persiapan, Daniel menemukan bahwa sebagian panitia hanya mempertimbangkan masukan dari kelompok yang paling dominan. Daniel melihat kondisi tersebut berpotensi membuat kelompok lain merasa kurang dihargai. Apa tindakan yang paling tepat dilakukan Daniel...?",
+                opsi: {
+                    A: "Menyampaikan masukan kepada panitia agar evaluasi dilakukan setelah kegiatan selesai dilaksanakan bersama seluruh peserta.",
+                    B: "Mengajak perwakilan kelompok minoritas berdiskusi terpisah untuk mengetahui harapan mereka terhadap kegiatan tersebut.",
+                    C: "Mendukung keputusan panitia karena pertimbangan kelompok terbesar biasanya mencerminkan kebutuhan masyarakat umum.",
+                    D: "Mengusulkan keterlibatan seluruh kelompok dalam perencanaan kegiatan sejak awal proses penyusunan program."
+                },
+                skor: { A: 2, B: 3, C: 1, D: 4 },
+                best: "D",
+                pembahasan: "Jawaban terbaik adalah D. Daniel menunjukkan keterbukaan terhadap keberagaman dengan memastikan semua kelompok memperoleh kesempatan berpartisipasi sejak awal."
+            },
+            {
+                id: 13,
+                soal: "Oktavian bertugas memfasilitasi sosialisasi program pemerintah di daerah yang memiliki beragam latar belakang agama dan budaya. Ketika kegiatan berlangsung, ia menyadari bahwa materi yang digunakan lebih banyak menampilkan contoh yang dekat dengan kelompok tertentu. Beberapa peserta tampak kurang antusias mengikuti pembahasan. Apa langkah yang paling tepat dilakukan Oktavian...?",
+                opsi: {
+                    A: "Melanjutkan kegiatan sesuai rencana karena perubahan materi dapat mengganggu target waktu pelaksanaan program.",
+                    B: "Meminta peserta memberikan tanggapan tertulis agar seluruh masukan dapat dibahas pada kegiatan berikutnya nanti.",
+                    C: "Menambahkan sesi diskusi khusus untuk membahas pengalaman masing-masing kelompok dalam kehidupan bermasyarakat bersama.",
+                    D: "Menyesuaikan penyampaian materi dengan mempertimbangkan keragaman pengalaman peserta selama kegiatan berlangsung."
+                },
+                skor: { A: 1, B: 2, C: 3, D: 4 },
+                best: "D",
+                pembahasan: "Jawaban terbaik adalah D. Oktavian menunjukkan keterbukaan belajar dari kondisi nyata peserta dan menyesuaikan pendekatan agar lebih inklusif."
+            },
+            {
+                id: 14,
+                soal: "Made bekerja pada unit pelayanan publik yang melayani masyarakat dari berbagai latar belakang sosial. Saat menerima masukan masyarakat, Made menemukan adanya kritik terhadap prosedur pelayanan yang dianggap kurang memperhatikan kebiasaan kelompok tertentu. Sebagian rekan kerja menganggap kritik tersebut tidak perlu ditindaklanjuti karena prosedur telah sesuai aturan. Bagaimana sebaiknya Made bersikap...?",
+                opsi: {
+                    A: "Menjelaskan bahwa aturan tetap harus dijalankan meskipun terdapat perbedaan harapan dari kelompok masyarakat tertentu.",
+                    B: "Mengumpulkan informasi tambahan mengenai alasan munculnya masukan tersebut sebelum menentukan langkah berikutnya.",
+                    C: "Meminta masyarakat beradaptasi dengan sistem pelayanan yang berlaku agar proses pelayanan tetap berjalan lancar.",
+                    D: "Menyampaikan bahwa seluruh kelompok memiliki kewajiban yang sama sehingga tidak perlu perlakuan berbeda sama sekali."
+                },
+                skor: { A: 2, B: 4, C: 1, D: 3 },
+                best: "B",
+                pembahasan: "Jawaban terbaik adalah B. Made menunjukkan kemauan belajar dari perbedaan perspektif masyarakat sebelum mengambil kesimpulan."
+            },
+            {
+                id: 15,
+                soal: "Rasyid mengikuti rapat koordinasi bersama berbagai organisasi kemasyarakatan. Dalam rapat tersebut muncul usulan yang berasal dari kelompok yang selama ini jarang dilibatkan dalam kegiatan pemerintah. Sebagian peserta meragukan usulan tersebut karena belum familiar dengan latar belakang kelompok tersebut. Apa tindakan yang paling tepat dilakukan Rasyid...?",
+                opsi: {
+                    A: "Memberikan kesempatan kelompok tersebut menjelaskan pandangannya secara terbuka sebelum dilakukan penilaian lebih lanjut.",
+                    B: "Menyarankan pembahasan ditunda sampai seluruh peserta memperoleh informasi tambahan mengenai kelompok tersebut dahulu.",
+                    C: "Mengarahkan pembahasan pada usulan kelompok yang lebih dikenal karena dinilai memiliki pengalaman lebih banyak.",
+                    D: "Menampung usulan tersebut sebagai bahan arsip sambil tetap memprioritaskan agenda yang telah disepakati sebelumnya."
+                },
+                skor: { A: 4, B: 3, C: 1, D: 2 },
+                best: "A",
+                pembahasan: "Jawaban terbaik adalah A. Keterbukaan terhadap kemajemukan ditunjukkan dengan memberi ruang kepada kelompok yang berbeda untuk menjelaskan perspektifnya."
+            },
+            {
+                id: 16,
+                soal: "Abila menjadi koordinator program pemberdayaan masyarakat di wilayah multikultural. Dalam evaluasi program ditemukan bahwa tingkat partisipasi beberapa kelompok masyarakat masih rendah karena mereka merasa pendekatan program kurang sesuai dengan kondisi sosial yang mereka alami. Abila diminta memberikan rekomendasi perbaikan program. Apa langkah yang paling tepat...?",
+                opsi: {
+                    A: "Menambah frekuensi sosialisasi program agar seluruh kelompok menerima informasi yang sama secara berkelanjutan.",
+                    B: "Mempertahankan desain program sambil memperkuat koordinasi dengan tokoh masyarakat yang sudah aktif sebelumnya.",
+                    C: "Melakukan dialog dengan berbagai kelompok untuk memahami kebutuhan mereka sebelum menyusun penyesuaian program.",
+                    D: "Mengarahkan kelompok yang kurang aktif mengikuti pola partisipasi kelompok lain yang sudah berhasil berkembang."
+                },
+                skor: { A: 2, B: 1, C: 4, D: 3 },
+                best: "C",
+                pembahasan: "Jawaban terbaik adalah C. Abila tidak langsung berasumsi, melainkan membuka ruang belajar dari berbagai kelompok sebelum merancang solusi."
+            },
+            {
+                id: 17,
+                soal: "Ainun bertugas sebagai fasilitator forum masyarakat yang membahas pengembangan kawasan wisata daerah. Dalam diskusi tersebut muncul pandangan yang berbeda mengenai nilai budaya yang perlu ditonjolkan dalam promosi wisata. Masing-masing kelompok memiliki alasan yang logis dan didukung pengalaman yang berbeda. Apa tindakan yang paling tepat dilakukan Ainun...?",
+                opsi: {
+                    A: "Menentukan pilihan berdasarkan usulan yang memperoleh dukungan terbanyak dari peserta forum yang hadir saat itu.",
+                    B: "Meminta setiap kelompok menyusun proposal tertulis agar perbedaan pandangan dapat dikaji pada waktu mendatang.",
+                    C: "Menggabungkan seluruh usulan secara langsung agar tidak ada kelompok yang merasa diabaikan dalam proses tersebut.",
+                    D: "Mendorong pertukaran perspektif antarkelompok untuk memperluas pemahaman sebelum menentukan keputusan bersama."
+                },
+                skor: { A: 1, B: 2, C: 3, D: 4 },
+                best: "D",
+                pembahasan: "Jawaban terbaik adalah D. Ainun berperan sebagai perekat bangsa dengan membuka ruang saling belajar dan memahami perbedaan."
+            },
+            {
+                id: 18,
+                soal: "Laras ditugaskan mendampingi pelaksanaan program pemerintah pada wilayah yang dihuni masyarakat dengan identitas budaya yang beragam. Dalam beberapa pertemuan, Laras menyadari dirinya belum memahami sepenuhnya nilai-nilai yang dianut sebagian kelompok masyarakat setempat. Kondisi tersebut membuatnya khawatir terjadi kesalahan komunikasi. Apa langkah terbaik yang sebaiknya dilakukan Laras...?",
+                opsi: {
+                    A: "Secara aktif mempelajari karakteristik masyarakat melalui dialog dan observasi sebelum mengambil keputusan penting.",
+                    B: "Mengandalkan informasi dari rekan kerja yang telah lebih lama bertugas pada wilayah tersebut sebelumnya.",
+                    C: "Menggunakan standar komunikasi umum yang berlaku agar seluruh kelompok memperoleh perlakuan yang sama.",
+                    D: "Menunggu arahan khusus dari pimpinan sebelum melakukan pendekatan kepada kelompok masyarakat tertentu."
+                },
+                skor: { A: 4, B: 3, C: 2, D: 1 },
+                best: "A",
+                pembahasan: "Jawaban terbaik adalah A. Laras menunjukkan perilaku terbuka dan keinginan belajar secara langsung mengenai kemajemukan masyarakat."
+            },
+            {
+                id: 19,
+                soal: "Malika menjadi anggota tim penyusun kebijakan pelayanan masyarakat. Dalam proses pengumpulan data, Malika menemukan bahwa sebagian asumsi yang digunakan tim berasal dari pengalaman kelompok tertentu saja. Jika asumsi tersebut tetap digunakan, kebijakan berpotensi kurang relevan bagi kelompok masyarakat lainnya. Apa tindakan yang paling tepat dilakukan Malika...?",
+                opsi: {
+                    A: "Menggunakan data yang tersedia karena proses penyusunan kebijakan harus tetap berjalan sesuai jadwal organisasi.",
+                    B: "Mengusulkan pengayaan data dari berbagai kelompok agar kebijakan lebih mencerminkan kondisi masyarakat majemuk.",
+                    C: "Menunggu evaluasi kebijakan dilakukan terlebih dahulu sebelum mempertimbangkan perubahan metode pengumpulan data.",
+                    D: "Memprioritaskan kelompok yang paling sering menggunakan layanan karena dianggap paling memahami kebutuhan pelayanan."
+                },
+                skor: { A: 1, B: 4, C: 2, D: 3 },
+                best: "B",
+                pembahasan: "Jawaban terbaik adalah B. Malika menunjukkan keterbukaan terhadap keberagaman perspektif sehingga kebijakan menjadi lebih inklusif."
+            },
+            {
+                id: 20,
+                soal: "Wisnu, Daniel, dan Oktavian tergabung dalam tim evaluasi program sosial pada daerah yang memiliki tingkat kemajemukan tinggi. Hasil evaluasi menunjukkan bahwa beberapa kelompok masyarakat merasa belum cukup dilibatkan dalam proses penyusunan kegiatan. Tim diminta merancang strategi baru agar kepercayaan masyarakat meningkat pada program berikutnya. Strategi yang paling tepat adalah...?",
+                opsi: {
+                    A: "Menambah jumlah kegiatan sosialisasi sehingga informasi program dapat menjangkau lebih banyak masyarakat secara merata.",
+                    B: "Memperluas kerja sama dengan tokoh masyarakat yang selama ini aktif mendukung pelaksanaan program pemerintah.",
+                    C: "Membangun mekanisme dialog berkelanjutan dengan beragam kelompok masyarakat sebelum menetapkan kebijakan program.",
+                    D: "Menyusun pedoman partisipasi yang seragam agar seluruh kelompok mengikuti prosedur yang sama dalam kegiatan."
+                },
+                skor: { A: 2, B: 3, C: 4, D: 1 },
+                best: "C",
+                pembahasan: "Jawaban terbaik adalah C. Strategi ini paling mencerminkan indikator perilaku 'terbuka dan ingin belajar tentang perbedaan/kemajemukan masyarakat', karena melibatkan proses mendengar, memahami, dan mengakomodasi berbagai perspektif sebelum mengambil keputusan."
+            }
+        ];
+
+        // STATE MANAGEMENT APLIKASI
+        let currentIdx = 0;
+        let userAnswers = {}; 
+        let timerInterval = null;
+        let timeRemaining = 20 * 60; // 20 Menit sesuai berkas
+        let examActive = false;
+
+        // Memulihkan sesi otomatis jika ter-refresh atau mati lampu
+        window.addEventListener('load', () => {
+            if (localStorage.getItem('cat_exam_active') === 'true') {
+                document.getElementById('username').value = localStorage.getItem('cat_user_name') || '';
+                userAnswers = JSON.parse(localStorage.getItem('cat_user_answers')) || {};
+                currentIdx = parseInt(localStorage.getItem('cat_current_idx')) || 0;
+                
+                let startTime = parseInt(localStorage.getItem('cat_start_timestamp'));
+                let elapsed = Math.floor((Date.now() - startTime) / 1000);
+                timeRemaining = (20 * 60) - elapsed;
+
+                if (timeRemaining > 0) {
+                    resumeExam();
+                } else {
+                    timeRemaining = 0;
+                    userAnswers = JSON.parse(localStorage.getItem('cat_user_answers')) || {};
+                    finishExam();
+                }
+            }
+        });
+
+        function startExam() {
+            const nameInput = document.getElementById('username').value.trim();
+            if (!nameInput) {
+                alert('Tolong masukkan nama Anda terlebih dahulu sebelum memulai ujian!');
+                return;
+            }
+
+            userAnswers = {};
+            currentIdx = 0;
+            timeRemaining = 20 * 60;
+            examActive = true;
+
+            localStorage.setItem('cat_user_name', nameInput);
+            localStorage.setItem('cat_exam_active', 'true');
+            localStorage.setItem('cat_start_timestamp', Date.now().toString());
+            localStorage.setItem('cat_user_answers', JSON.stringify(userAnswers));
+            localStorage.setItem('cat_current_idx', currentIdx.toString());
+
+            initExamUI();
+        }
+
+        function resumeExam() {
+            examActive = true;
+            initExamUI();
+        }
+
+        function initExamUI() {
+            document.getElementById('page-login').classList.add('hidden');
+            document.getElementById('page-exam').classList.remove('hidden');
+            document.getElementById('timer-wrapper').classList.remove('hidden');
+            
+            renderGridNav();
+            loadQuestion(currentIdx);
+            startTimer();
+        }
+
+        function startTimer() {
+            if (timerInterval) clearInterval(timerInterval);
+            
+            updateTimerDisplay();
+            timerInterval = setInterval(() => {
+                timeRemaining--;
+                updateTimerDisplay();
+
+                if (timeRemaining <= 0) {
+                    clearInterval(timerInterval);
+                    alert('Waktu ujian telah habis! Hasil Anda akan segera otomatis dikalkulasi.');
+                    finishExam();
+                }
+            }, 1000);
+        }
+
+        function updateTimerDisplay() {
+            const minutes = Math.floor(timeRemaining / 60);
+            const seconds = timeRemaining % 60;
+            document.getElementById('countdown').textContent = 
+                `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+        }
+
+        // Memuat Soal secara instan tanpa jeda pemuatan (loading)
+        function loadQuestion(idx) {
+            currentIdx = idx;
+            localStorage.setItem('cat_current_idx', currentIdx.toString());
+
+            const questionData = bankSoal[idx];
+            document.getElementById('current-num').textContent = idx + 1;
+            document.getElementById('question-body').textContent = questionData.soal;
+
+            const wrapper = document.getElementById('options-wrapper');
+            wrapper.innerHTML = '';
+
+            const savedAnswer = userAnswers[questionData.id];
+
+            ['A', 'B', 'C', 'D'].forEach(key => {
+                const item = document.createElement('div');
+                item.className = `option-item ${savedAnswer === key ? 'selected' : ''}`;
+                item.onclick = () => selectOption(key);
+
+                item.innerHTML = `
+                    <input type="radio" name="q-opt" class="option-radio" value="${key}" ${savedAnswer === key ? 'checked' : ''}>
+                    <div><strong>${key}.</strong> ${questionData.opsi[key]}</div>
+                `;
+                wrapper.appendChild(item);
+            });
+
+            document.getElementById('btn-prev').disabled = (idx === 0);
+            
+            document.querySelectorAll('.nav-num').forEach((numBox, nIdx) => {
+                numBox.classList.remove('current');
+                if (nIdx === idx) numBox.classList.add('current');
+            });
+        }
+
+        function selectOption(key) {
+            userAnswers[bankSoal[currentIdx].id] = key;
+            localStorage.setItem('cat_user_answers', JSON.stringify(userAnswers));
+            
+            document.querySelectorAll('.option-item').forEach((item, index) => {
+                const optKey = ['A', 'B', 'C', 'D'][index];
+                if (optKey === key) {
+                    item.classList.add('selected');
+                    item.querySelector('input').checked = true;
+                } else {
+                    item.classList.remove('selected');
+                }
+            });
+
+            const activeNav = document.getElementById(`nav-soal-${currentIdx}`);
+            if (activeNav) activeNav.classList.add('answered');
+        }
+
+        function nextQuestion() {
+            if (currentIdx < bankSoal.length - 1) {
+                loadQuestion(currentIdx + 1);
+            } else {
+                alert('Ini adalah soal terakhir. Jika sudah yakin, silakan klik tombol "Selesai Ujian" di panel sebelah kanan.');
+            }
+        }
+
+        function prevQuestion() {
+            if (currentIdx > 0) {
+                loadQuestion(currentIdx - 1);
+            }
+        }
+
+        function renderGridNav() {
+            const gridContainer = document.getElementById('grid-navigation');
+            gridContainer.innerHTML = '';
+
+            bankSoal.forEach((q, index) => {
+                const box = document.createElement('div');
+                box.id = `nav-soal-${index}`;
+                box.className = 'nav-num';
+                if (userAnswers[q.id]) box.className += ' answered';
+                if (index === currentIdx) box.className += ' current';
+                box.textContent = index + 1;
+                box.onclick = () => loadQuestion(index);
+                gridContainer.appendChild(box);
+            });
+        }
+
+        function confirmFinish() {
+            const totalAnswered = Object.keys(userAnswers).length;
+            const confirmation = confirm(`Anda telah menjawab ${totalAnswered} dari ${bankSoal.length} soal.\nApakah Anda yakin ingin menyelesaikan ujian sekarang?`);
+            if (confirmation) {
+                finishExam();
+            }
+        }
+
+        function finishExam() {
+            examActive = false;
+            clearInterval(timerInterval);
+            localStorage.setItem('cat_exam_active', 'false');
+
+            let totalSkor = 0;
+            bankSoal.forEach(q => {
+                const userChoice = userAnswers[q.id];
+                if (userChoice && q.skor[userChoice]) {
+                    totalSkor += q.skor[userChoice];
+                }
+            });
+
+            document.getElementById('page-exam').classList.add('hidden');
+            document.getElementById('timer-wrapper').classList.add('hidden');
+            document.getElementById('page-result').classList.remove('hidden');
+
+            document.getElementById('res-name').textContent = localStorage.getItem('cat_user_name') || 'Peserta';
+            document.getElementById('total-score').textContent = totalSkor;
+        }
+
+        function restartExam() {
+            localStorage.removeItem('cat_user_answers');
+            localStorage.removeItem('cat_current_idx');
+            localStorage.removeItem('cat_start_timestamp');
+            
+            document.getElementById('page-result').classList.add('hidden');
+            document.getElementById('page-review').classList.add('hidden');
+            document.getElementById('page-login').classList.remove('hidden');
+        }
+
+        function viewReview() {
+            document.getElementById('page-result').classList.add('hidden');
+            document.getElementById('page-review').classList.remove('hidden');
+
+            const container = document.getElementById('review-list-container');
+            container.innerHTML = '';
+
+            bankSoal.forEach((q, index) => {
+                const userChoice = userAnswers[q.id] || 'Tidak Dijawab';
+                const userScore = q.skor[userChoice] || 0;
+                
+                const reviewCard = document.createElement('div');
+                reviewCard.className = 'review-item';
+
+                let optionsHTML = '';
+                ['A', 'B', 'C', 'D'].forEach(k => {
+                    let cls = 'opt-review';
+                    if (k === userChoice) cls += ' user-choice';
+                    if (k === q.best) cls += ' best-choice';
+                    
+                    optionsHTML += `
+                        <div class="${cls}">
+                            <strong>${k}.</strong> ${q.opsi[k]} <span style="color:var(--gray); font-size:0.85rem;">(Skor: ${q.skor[k]})</span>
+                        </div>
+                    `;
+                });
+
+                reviewCard.innerHTML = `
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+                        <h4>SOAL NOMOR ${index + 1}</h4>
+                        <div>
+                            <span class="badge ${userScore === 4 ? 'badge-success' : 'badge-info'}">Skor Anda: ${userScore}</span>
+                            <span class="badge badge-success">Kunci Terbaik: ${q.best}</span>
+                        </div>
+                    </div>
+                    <div class="question-text" style="font-size:1rem; margin-bottom:15px; font-weight:500;">${q.soal}</div>
+                    <div class="options-review-list">${optionsHTML}</div>
+                    <div class="explanation-box">
+                        <strong>Pembahasan:</strong> ${q.pembahasan}
+                    </div>
+                `;
+                container.appendChild(reviewCard);
+            });
+            
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>
